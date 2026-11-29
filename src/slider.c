@@ -12,16 +12,12 @@ typedef struct {
     lv_obj_t *value_label;
 } slider_event_cb_user_data_t;
 
-slider_event_cb_user_data_t slider_event_cb_user_data[CONFIG_MAX_FX_PARAM_COUNT];
-
 static void slider_event_cb(lv_event_t *e){
     slider_event_cb_user_data_t *slider_event_cb_user_data = (slider_event_cb_user_data_t *)lv_event_get_user_data(e);
     lv_obj_t *slider = lv_event_get_target(e);
     *slider_event_cb_user_data->value = (int)lv_slider_get_value(slider);
 
-    char value[4];
-    sprintf(value, "%d",(int)lv_slider_get_value(slider));
-    lv_label_set_text(slider_event_cb_user_data->value_label, value);
+    lv_label_set_text_fmt(slider_event_cb_user_data->value_label, "%d", *slider_event_cb_user_data->value);
 }
 
 
@@ -62,9 +58,11 @@ lv_obj_t *create_slider(lv_obj_t *parent, slider_config_t *configs, size_t confi
         lv_slider_set_range(slider, configs[i].min, configs[i].max);
         lv_slider_set_value(slider, *configs[i].value, LV_ANIM_OFF);
 
-        slider_event_cb_user_data[i].value = configs[i].value;
-        slider_event_cb_user_data[i].value_label = value_label;
-        lv_obj_add_event_cb(slider, slider_event_cb, LV_EVENT_VALUE_CHANGED, &slider_event_cb_user_data[i]);
+        slider_event_cb_user_data_t *slider_event_cb_user_data = lv_malloc(sizeof(slider_event_cb_user_data_t));
+
+        slider_event_cb_user_data->value = configs[i].value;
+        slider_event_cb_user_data->value_label = value_label;
+        lv_obj_add_event_cb(slider, slider_event_cb, LV_EVENT_VALUE_CHANGED, slider_event_cb_user_data);
     }
     return container;
 }

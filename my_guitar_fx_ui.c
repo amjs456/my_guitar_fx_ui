@@ -15,7 +15,7 @@ const char *TAG = "my_guitar_fx_display";
 
 lv_display_t *display = NULL;
 
-esp_err_t my_guitar_fx_display_init(const fx_t fx_array[], size_t fx_array_length){
+esp_err_t my_guitar_fx_display_init(fx_t fx_array[], size_t fx_array_length){
 
     esp_err_t err = my_ili9341_lvgl_init(&display);
     if(err != ESP_OK){

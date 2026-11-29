@@ -4,6 +4,7 @@
 #include "core/lv_obj.h"
 #include "core/lv_obj_event.h"
 #include "core/lv_obj_pos.h"
+#include "core/lv_obj_style.h"
 #include "core/lv_obj_tree.h"
 #include "display/lv_display.h"
 #include "font/lv_font.h"
@@ -14,6 +15,7 @@
 #include "misc/lv_area.h"
 #include "misc/lv_event.h"
 #include "misc/lv_types.h"
+#include "my_guitar_fx_types.h"
 #include "portmacro.h"
 #include "sdkconfig.h"
 #include "widgets/button/lv_button.h"
@@ -22,11 +24,13 @@
 #include <string.h>
 
 #include "tuner.h"
+#include "widgets/list/lv_list.h"
+#include "widgets/switch/lv_switch.h"
 
 #define NAVBAR_HEIGHT_PCT 10
 #define MAIN_CONTAINER_HEIGHT_PCT (100 - NAVBAR_HEIGHT_PCT)
 
-#define BUTTON_WIDTH 80
+#define BUTTON_WIDTH 150
 #define BUTTON_HEIGHT 50
 
 #define APP_NAME "MY GUITAR FX"
@@ -53,6 +57,16 @@ static void fx_button_event_cb(lv_event_t *e){
     }
 }
 
+static void effecter_switch_cb(lv_event_t *e){
+    lv_event_code_t code = lv_event_get_code(e);
+    if(code == LV_EVENT_VALUE_CHANGED){
+        lv_obj_t *effecter_switch = lv_event_get_target_obj(e);
+        bool enabled = lv_obj_has_state(effecter_switch, LV_STATE_CHECKED);
+        fx_t *fx = (fx_t *)lv_event_get_user_data(e);
+        fx->enabled = enabled;
+    }
+}
+
 
 static void back_button_event_cb(lv_event_t *e){
     lv_event_code_t code = lv_event_get_code(e);
@@ -64,7 +78,7 @@ static void back_button_event_cb(lv_event_t *e){
     }
 }
 
-void display_manager(lv_display_t *disp, const fx_t fx_array[], size_t fx_array_length){
+void display_manager(lv_display_t *disp, fx_t fx_array[], size_t fx_array_length){
     g_fx_array_length = fx_array_length; 
     lv_obj_t *fx_btn_lbl[fx_array_length];
 
@@ -86,18 +100,33 @@ void display_manager(lv_display_t *disp, const fx_t fx_array[], size_t fx_array_
     lv_obj_set_style_pad_all(main_container, 0, 0);
     
 
+    /*
     lv_obj_t *btn_container = lv_obj_create(main_container);
     lv_obj_set_flex_flow(btn_container, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_all(btn_container, 0, 0);
     lv_obj_set_size(btn_container, lv_pct(90), LV_SIZE_CONTENT);
     lv_obj_align(btn_container, LV_ALIGN_CENTER, 0, 0);
+    */
+    lv_obj_t *effect_list_container = lv_obj_create(main_container);
+    lv_obj_set_style_pad_all(effect_list_container, 0, 0);
+    lv_obj_set_size(effect_list_container, lv_pct(100), lv_pct(100));
+
+    lv_obj_t *effect_list = lv_list_create(effect_list_container);
+    lv_obj_set_size(effect_list, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_pad_all(effect_list, 0, 0);
 
     for(int i = 0; i < fx_array_length; i++){
         g_fx_ui_container[i] = fx_array[i].fx_ui_func_ptr(main_container, fx_array[i].args);
         lv_obj_add_flag(g_fx_ui_container[i], LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_style_pad_all(g_fx_ui_container[i], 0, 0);
-        lv_obj_set_size(g_fx_ui_container[i], lv_pct(100), LV_SIZE_CONTENT);
-        fx_btn[i] = lv_obj_create(btn_container);
+        lv_obj_set_size(g_fx_ui_container[i], lv_pct(100), lv_pct(100));
+    
+        fx_btn[i] = lv_obj_create(effect_list);
+        lv_obj_set_flex_flow(fx_btn[i], LV_FLEX_FLOW_ROW);
+        lv_obj_t *effecter_switch = lv_switch_create(fx_btn[i]);
+        lv_obj_set_size(effecter_switch, lv_pct(30), lv_pct(100));
+        lv_obj_set_state(effecter_switch, LV_STATE_CHECKED, fx_array[i].enabled);
+        lv_obj_add_event_cb(effecter_switch, effecter_switch_cb, LV_EVENT_VALUE_CHANGED, (void *)&fx_array[i]);
         fx_btn_lbl[i] = lv_label_create(fx_btn[i]);
         lv_label_set_text(fx_btn_lbl[i], lv_obj_get_name(g_fx_ui_container[i]));
         lv_obj_set_name(fx_btn[i], lv_obj_get_name(g_fx_ui_container[i]));
