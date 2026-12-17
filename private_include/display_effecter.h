@@ -6,8 +6,8 @@
 #include "my_guitar_fx_types.h"
 
 
-lv_obj_t *create_effecter_btn(lv_obj_t *parent, int idx);
-void create_effecter_screen(fx_t fx_array[], size_t fx_array_length);
+lv_obj_t *create_effecter_btn(lv_obj_t *parent, fx_t fx_array[], int idx);
+esp_err_t create_effecter_screen(fx_t fx_array[], size_t fx_array_length);
 lv_obj_t *create_effecter_list(fx_t fx_array[], size_t fx_array_length);
 
 #endif
