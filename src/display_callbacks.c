@@ -1,9 +1,12 @@
 #include "display_callbacks.h"
 
 
+#include "core/lv_obj_tree.h"
+#include "misc/lv_event.h"
 #include "misc/lv_types.h"
 #include <string.h>
 #include "my_guitar_fx_types.h"
+#include "esp_log.h"
 
 extern lv_obj_t *tuner_container;
 extern fx_t *g_fx_array;
@@ -19,20 +22,55 @@ static lv_obj_t *drag_item = NULL;
 static int32_t drag_offset_y;
 static bool scroll_enabled;
 
+static const char *TAG = "display_callbacks";
+
 
 void fx_button_event_cb(lv_event_t *e){
     lv_event_code_t code = lv_event_get_code(e);
 
-    if(code == LV_EVENT_CLICKED){
-        lv_obj_t *clicked_btn = lv_event_get_target_obj(e);
-        for(int i = 0; i < g_fx_array_length; i++){
-            if(strcmp(lv_obj_get_name(effecter_screen[i]) ,lv_obj_get_name(clicked_btn)) == 0){
-                lv_screen_load(effecter_screen[i]);
-                lv_label_set_text(title_lbl, lv_obj_get_name(clicked_btn));
-                continue;
+    if(code != LV_EVENT_CLICKED) return;
+
+    lv_obj_t *clicked_btn = lv_event_get_target_obj(e);
+
+    if(clicked_btn == NULL){
+        ESP_LOGE(TAG, "clicked_btn is NULL");
+        return;
+    }
+
+    const char *btn_name = lv_obj_get_name(clicked_btn);
+
+    if(btn_name == NULL){
+        ESP_LOGE(TAG, "clicked_btn's name is NULL");
+        return;
+    }
+    
+
+    for(int i = 0; i < g_fx_array_length; i++){
+        if(effecter_screen[i] == NULL){
+            ESP_LOGW(TAG, "effecter_screen[%d] is NULL", i);
+            continue;
+        }
+
+        const char *effecter_screen_name = lv_obj_get_name(effecter_screen[i]);
+
+        if(effecter_screen_name == NULL){
+            ESP_LOGW(TAG, "effecter_screen[%d]'s name is NULL", i);
+            continue;
+        }
+
+        if(strcmp(btn_name, effecter_screen_name) == 0){
+            lv_screen_load(effecter_screen[i]);
+
+            if(title_lbl != NULL){
+                lv_label_set_text(title_lbl, effecter_screen_name);
+            } else {
+                ESP_LOGE(TAG, "title_lbl is NULL");
             }
+            
+            return;
         }
     }
+    ESP_LOGE(TAG, "Screen not found:%s", btn_name);
 }
 
 
