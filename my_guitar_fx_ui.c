@@ -21,12 +21,6 @@ esp_err_t my_guitar_fx_display_init(fx_t fx_array[], size_t fx_array_length){
         return err;
     }
 
-    BaseType_t res = xTaskCreate(lvgl_port_task, "LVGL", 8 * 1024, NULL, 2, NULL);
-    if(res != pdPASS){
-        ESP_LOGE(TAG, "lvgl_port_task creation failed");
-        return ESP_ERR_NO_MEM;
-    }
-
     _lock_acquire(&lvgl_api_lock);
     display_manager(display, fx_array, fx_array_length);
     _lock_release(&lvgl_api_lock);
