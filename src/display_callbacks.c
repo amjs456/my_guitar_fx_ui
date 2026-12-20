@@ -21,8 +21,8 @@ extern lv_obj_t *menu_screen;
 extern lv_obj_t *effecter_list;
 
 static lv_obj_t *drag_item = NULL;
-static int32_t drag_offset_y;
-static bool scroll_enabled;
+static int32_t drag_offset_y = 0;
+static bool scroll_enabled = true;
 
 static const char *TAG = "display_callbacks";
 
@@ -104,7 +104,7 @@ void back_button_event_cb(lv_event_t *e){
 void drag_event_cb(lv_event_t *e){
     lv_event_code_t code = lv_event_get_code(e);
 
-    lv_obj_t *handle = lv_event_get_target_obj(e);
+    lv_obj_t *handle = lv_event_get_current_target_obj(e);
     lv_obj_t *item = lv_obj_get_parent(handle);
     lv_obj_t *list = lv_obj_get_parent(item);
 
@@ -120,6 +120,7 @@ void drag_event_cb(lv_event_t *e){
         lv_indev_get_point(indev, &point);
         lv_obj_get_coords(item, &area);
 
+        // タッチ座標とアイテムの中心Y座標との差分
         drag_offset_y = point.y - (area.y1 + area.y2) / 2;
 
         scroll_enabled = lv_obj_has_flag(list, LV_OBJ_FLAG_SCROLLABLE);
@@ -130,6 +131,7 @@ void drag_event_cb(lv_event_t *e){
 
         lv_indev_get_point(indev, &point);
 
+        // 現在タッチされている座標のyから差分を引く
         int32_t y = point.y - drag_offset_y;
         int32_t index = lv_obj_get_index(item);
         int32_t count = lv_obj_get_child_count(list);
@@ -138,11 +140,17 @@ void drag_event_cb(lv_event_t *e){
             if(i == index) continue;
 
             lv_obj_t *other = lv_obj_get_child(list, i);
+            if(other == NULL){
+                ESP_LOGE(TAG, "other is NULL");
+                return;
+            }
 
             lv_obj_get_coords(other, &area);
 
             int32_t center = (area.y1 + area.y2) / 2;
 
+            // indexよりiが小さい、かつ、yがotherのセンターより小さい場合=>上へ移動
+            // indexよりiが大きい、かつ、yがotherのセンターより大きいば良い=>下へ移動
             if((i < index && y < center ) || (i > index && y > center)){
                 lv_obj_move_to_index(item, i);
                 lv_obj_update_layout(list);
@@ -161,12 +169,13 @@ void drag_event_cb(lv_event_t *e){
         int32_t count = lv_obj_get_child_count(list);
 
         fx_t temp[count];
+
+        // fxの並べ替え
         for(int i = 0; i < count; i++){
             lv_obj_t *current_item = lv_obj_get_child(list, i);
             fx_t *fx = (fx_t *)lv_obj_get_user_data(current_item);
             temp[i] = *fx;
         }
-
         for(int i = 0; i < count; i++){
             g_fx_array[i] = temp[i];
             lv_obj_t *current_item = lv_obj_get_child(list, i);
