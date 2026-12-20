@@ -187,10 +187,16 @@ void drag_event_cb(lv_event_t *e){
 
 void menu_button_cb(lv_event_t *e){
     lv_event_code_t code = lv_event_get_code(e);
-    if(code == LV_EVENT_CLICKED){
-        lv_obj_t *btn = lv_event_get_target_obj(e);
-        lv_obj_t *screen = (lv_obj_t *)lv_obj_get_user_data(btn);
-        lv_label_set_text(title_lbl, lv_obj_get_name(screen));
-        lv_screen_load(screen);
+    if(code != LV_EVENT_CLICKED) return;
+
+    lv_obj_t *btn = lv_event_get_current_target_obj(e);
+
+    lv_obj_t *screen = (lv_obj_t *)lv_obj_get_user_data(btn);
+    if(screen == NULL){
+        ESP_LOGE(TAG, "screen is NULL");
+        return;
     }
+
+    lv_label_set_text(title_lbl, lv_obj_get_name(screen));
+    lv_screen_load(screen);
 }
