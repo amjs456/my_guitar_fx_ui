@@ -58,13 +58,20 @@ void fx_button_event_cb(lv_event_t *e){
 
 void effecter_switch_cb(lv_event_t *e){
     lv_event_code_t code = lv_event_get_code(e);
-    if(code == LV_EVENT_VALUE_CHANGED){
-        lv_obj_t *effecter_switch = lv_event_get_target_obj(e);
-        lv_obj_t *fx_btn = lv_obj_get_parent(effecter_switch);
-        fx_t *fx = lv_obj_get_user_data(fx_btn);
-        bool enabled = lv_obj_has_state(effecter_switch, LV_STATE_CHECKED);
-        fx->enabled = enabled;
+    if(code != LV_EVENT_VALUE_CHANGED){
+        return;
     }
+
+    lv_obj_t *effecter_switch = lv_event_get_current_target_obj(e);
+
+    lv_obj_t *fx_btn = lv_obj_get_parent(effecter_switch);
+    fx_t *fx = lv_obj_get_user_data(fx_btn);
+    if(fx == NULL){
+        ESP_LOGE(TAG, "fx is NULL");
+        return;
+    }
+
+    fx->enabled = lv_obj_has_state(effecter_switch, LV_STATE_CHECKED);
 }
 
 
