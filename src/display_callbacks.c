@@ -1,6 +1,7 @@
 #include "display_callbacks.h"
 
 
+#include "core/lv_obj.h"
 #include "core/lv_obj_tree.h"
 #include "display/lv_display.h"
 #include "misc/lv_event.h"
@@ -77,13 +78,26 @@ void effecter_switch_cb(lv_event_t *e){
 
 void back_button_event_cb(lv_event_t *e){
     lv_event_code_t code = lv_event_get_code(e);
-    if(code == LV_EVENT_CLICKED){
-        lv_obj_t *btn = lv_event_get_target_obj(e);
-        lv_obj_t *parent = lv_obj_get_parent(btn);
-        lv_obj_t *prev_screen = lv_obj_get_user_data(parent);
-        lv_screen_load(prev_screen);
-        lv_label_set_text(title_lbl, lv_obj_get_name(prev_screen));
+
+    if(code != LV_EVENT_CLICKED){
+        return;
     }
+
+    lv_obj_t *btn = lv_event_get_current_target_obj(e);
+    lv_obj_t *parent = lv_obj_get_parent(btn);
+    lv_obj_t *prev_screen = lv_obj_get_user_data(parent);
+    if(prev_screen == NULL){
+        ESP_LOGE(TAG, "prev_screen is NULL");
+        return;
+    }
+
+    if(!lv_obj_is_valid(prev_screen)){
+        ESP_LOGE(TAG, "prev_screen is not valid");
+        return;
+    }
+
+    lv_label_set_text(title_lbl, lv_obj_get_name(prev_screen));
+    lv_screen_load(prev_screen);
 }
 
 
