@@ -22,7 +22,7 @@ esp_err_t my_guitar_fx_display_init(fx_t fx_array[], size_t fx_array_length){
     }
 
     _lock_acquire(&lvgl_api_lock);
-    display_manager(display, fx_array, fx_array_length);
+    display_manager(fx_array, fx_array_length);
     _lock_release(&lvgl_api_lock);
     return ESP_OK;
 }

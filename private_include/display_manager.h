@@ -7,4 +7,4 @@
 #define APP_NAME "MY GUITAR FX"
 
 
-void display_manager(lv_display_t *disp, fx_t fx_array[], size_t fx_array_length);
+esp_err_t display_manager(fx_t fx_array[], size_t fx_array_length);
