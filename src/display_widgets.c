@@ -38,10 +38,27 @@ lv_obj_t *create_header(){
 
 
 lv_obj_t *create_back_btn(lv_obj_t *parent){
+    if(parent == NULL){
+        ESP_LOGE(TAG, "parent is NULL");
+        return NULL;
+    }
+
     lv_obj_t *back_btn  = lv_button_create(parent);
+    if(back_btn == NULL){
+        ESP_LOGE(TAG, "back_btn is NULL");
+        return NULL;
+    }
+
     lv_obj_t *back_lbl = lv_label_create(back_btn);
+    if(back_lbl == NULL){
+        ESP_LOGE(TAG, "back_lbl is NULL");
+        lv_obj_delete(back_btn);
+        return NULL;
+    }
+
     lv_obj_center(back_lbl);
     lv_label_set_text(back_lbl, "Back");
     lv_obj_add_event_cb(back_btn, back_button_event_cb, LV_EVENT_CLICKED, NULL);
+
     return back_btn;
 }
