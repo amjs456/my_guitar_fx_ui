@@ -4,8 +4,11 @@
 #include "layouts/flex/lv_flex.h"
 #include "misc/lv_types.h"
 #include "my_guitar_fx_ui_types.h"
+#include "esp_log.h"
 
 #include <stdio.h>
+
+static const char *TAG = "slider";
 
 typedef struct {
     int *value;
@@ -13,11 +16,17 @@ typedef struct {
 } slider_event_cb_user_data_t;
 
 static void slider_event_cb(lv_event_t *e){
-    slider_event_cb_user_data_t *slider_event_cb_user_data = (slider_event_cb_user_data_t *)lv_event_get_user_data(e);
-    lv_obj_t *slider = lv_event_get_target(e);
-    *slider_event_cb_user_data->value = (int)lv_slider_get_value(slider);
+    slider_event_cb_user_data_t *user_data = lv_event_get_user_data(e);
+    if(user_data == NULL || user_data->value == NULL || user_data->value_label == NULL){
+        ESP_LOGE(TAG, "Invalid slider_event_cb_user_data");
+        return;
+    }
 
-    lv_label_set_text_fmt(slider_event_cb_user_data->value_label, "%d", *slider_event_cb_user_data->value);
+    lv_obj_t *slider = lv_event_get_current_target(e);
+    int value = (int)lv_slider_get_value(slider);
+
+    *user_data->value = value;
+    lv_label_set_text_fmt(user_data->value_label, "%d", value);
 }
 
 
