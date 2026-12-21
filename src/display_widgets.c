@@ -1,22 +1,39 @@
 #include "display_widgets.h"
 
 #include "lvgl.h"
+#include "esp_log.h"
 
 #include "display_manager.h"
 #include "display_callbacks.h"
+
+static const char *TAG = "display_widgets";
 
 extern lv_obj_t *title_lbl;
 
 
 lv_obj_t *create_header(){
-    lv_obj_t *container = lv_obj_create(lv_layer_top());
-    lv_obj_set_style_pad_all(container, 0, 0);
-    lv_obj_set_size(container, lv_pct(100), lv_pct(HEADER_HEIGHT));
-    lv_obj_set_style_radius(container, 0, 0);
-    lv_obj_align(container, LV_ALIGN_TOP_MID, 0, 0);
-    title_lbl = lv_label_create(container);
+    lv_obj_t *header = lv_obj_create(lv_layer_top());
+    if(header == NULL){
+        ESP_LOGE(TAG, "header is NULL");
+        return NULL;
+    }
+
+    lv_obj_set_style_pad_all(header, 0, 0);
+    lv_obj_set_size(header, lv_pct(100), lv_pct(HEADER_HEIGHT));
+    lv_obj_set_style_radius(header, 0, 0);
+    lv_obj_align(header, LV_ALIGN_TOP_MID, 0, 0);
+    lv_obj_clear_flag(header, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_border_width(header, 0, 0);
+
+    title_lbl = lv_label_create(header);
+    if(title_lbl == NULL){
+        ESP_LOGE(TAG, "title_lbl is NULL");
+        lv_obj_delete(header);
+        return NULL;
+    }
+
     lv_label_set_text(title_lbl, APP_NAME);
-    return container;
+    return header;
 }
 
 
