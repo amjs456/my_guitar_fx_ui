@@ -67,12 +67,12 @@ esp_err_t display_manager(fx_t fx_array[], size_t fx_array_length){
     }
 
 
-    lv_obj_t *menu_buttons[] = {
+    lv_obj_t *menu_list[] = {
         effecter_list,
     };
-    size_t count = sizeof(menu_buttons) / sizeof(menu_buttons[0]);
+    size_t count = sizeof(menu_list) / sizeof(menu_list[0]);
 
-    menu_screen = create_menu_screen(menu_buttons, count);
+    menu_screen = create_menu_screen(menu_list, count);
     if(menu_screen == NULL){
         ESP_LOGE(TAG, "create_menu_screen is NULL");
         return ESP_ERR_NO_MEM;
