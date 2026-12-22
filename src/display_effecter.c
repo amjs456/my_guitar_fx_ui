@@ -1,5 +1,7 @@
 #include "display_effecter.h"
 
+#include "core/lv_obj.h"
+#include "core/lv_obj_tree.h"
 #include "display/lv_display.h"
 #include "esp_err.h"
 #include "lvgl.h"
@@ -29,6 +31,7 @@ lv_obj_t *create_effecter_btn(lv_obj_t *parent, fx_t fx_array[], int idx){
     if(btn == NULL){
         return NULL;
     }
+
     lv_obj_set_flex_flow(btn, LV_FLEX_FLOW_ROW);
 
     lv_obj_t *effecter_switch = lv_switch_create(btn);
@@ -68,6 +71,25 @@ cleanup:
         lv_obj_delete(btn);
     }
     return NULL;
+}
+
+
+esp_err_t delete_effecter_btn(void){
+    lv_obj_t *active_screen = lv_screen_active();
+
+    for(size_t i = 0; i < CONFIG_MAX_FX_COUNT; i++){
+        if(effecter_btn[i] != NULL && lv_obj_get_screen(effecter_btn[i]) == active_screen){
+            return ESP_ERR_INVALID_STATE;
+        }
+    }
+
+    for(size_t i = 0; i < CONFIG_MAX_FX_COUNT; i++){
+        if(effecter_btn[i] != NULL){
+            lv_obj_delete(effecter_btn[i]);
+            effecter_btn[i] = NULL;
+        }
+    }
+    return ESP_OK;
 }
 
 esp_err_t create_effecter_screen(fx_t fx_array[], size_t fx_array_length){
