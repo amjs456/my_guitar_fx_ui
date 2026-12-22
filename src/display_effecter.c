@@ -1,11 +1,12 @@
 #include "display_effecter.h"
 
-#include "core/lv_obj.h"
+#include "display/lv_display.h"
 #include "esp_err.h"
 #include "lvgl.h"
 #include "misc/lv_types.h"
 #include "my_guitar_fx_types.h"
 #include "sdkconfig.h"
+#include <stddef.h>
 
 #define BUTTON_WIDTH 200
 #define BUTTON_HEIGHT 50
@@ -115,6 +116,25 @@ cleanup:
     }
     return err;
 }
+
+
+esp_err_t delete_effecter_screen(void){
+    lv_obj_t *active_screen = lv_screen_active();
+
+    for(size_t i = 0; i < CONFIG_MAX_FX_COUNT; i++){
+        if(effecter_screen[i] != NULL && effecter_screen[i] == active_screen){
+            return ESP_ERR_INVALID_STATE;
+        }
+    }
+
+    for(size_t i = 0; i < CONFIG_MAX_FX_COUNT; i++){
+        if(effecter_screen[i] != NULL){
+            lv_obj_delete(effecter_screen[i]);
+        }
+    }
+    return ESP_OK;
+}
+
 
 lv_obj_t *create_effecter_list(fx_t fx_array[], size_t fx_array_length){
     if(fx_array == NULL || fx_array_length > CONFIG_MAX_FX_COUNT){
