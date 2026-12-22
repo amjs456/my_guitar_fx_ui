@@ -17,7 +17,6 @@
 
 const static char *TAG = "display_manager";
 
-lv_obj_t *tuner_container;
 fx_t *g_fx_array;
 size_t g_fx_array_length;
 lv_obj_t *effecter_screen[CONFIG_MAX_FX_COUNT];
@@ -81,5 +80,63 @@ esp_err_t display_manager_init(fx_t fx_array[], size_t fx_array_length){
     lv_obj_set_user_data(effecter_list, menu_screen);
     
     lv_screen_load(menu_screen);
+    return ESP_OK;
+}
+
+static bool is_managed_screen_active(void){
+    lv_obj_t *active_screen = lv_screen_active();
+
+    if(active_screen == menu_screen || active_screen == effecter_list){
+        return true;
+    }
+
+    for(size_t i = 0; i < g_fx_array_length; i++){
+        if(active_screen == effecter_screen[i]){
+            return true;
+        }
+    }
+
+    return false;
+}
+
+esp_err_t display_manager_deinit(void){
+    if(is_managed_screen_active()){
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    esp_err_t err;
+
+    if(menu_screen != NULL){
+        lv_obj_delete(menu_screen);
+        menu_screen = NULL;
+    }
+
+    if(effecter_list != NULL){
+        err = delete_effecter_list(&effecter_list);
+        if(err != ESP_OK){
+            ESP_LOGE(TAG, "delete_effecter_list failed");
+            return err;
+        }
+        effecter_list = NULL;
+    }
+
+    err = delete_effecter_screen();
+    if(err != ESP_OK){
+        ESP_LOGE(TAG, "delete_effecter_screen failed");
+        return err;
+    }
+
+    err = delete_effecter_btn();
+    if(err != ESP_OK){
+        ESP_LOGE(TAG, "delete_effecter_btn failed");
+        return err;
+    }
+
+    err = delete_header();
+    if(err != ESP_OK){
+        ESP_LOGE(TAG, "delete_header failed");
+        return err;
+    }
+    
     return ESP_OK;
 }
