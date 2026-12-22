@@ -28,7 +28,7 @@ lv_obj_t *menu_screen;
 lv_obj_t *effecter_list;
 
 
-esp_err_t display_manager(fx_t fx_array[], size_t fx_array_length){
+esp_err_t display_manager_init(fx_t fx_array[], size_t fx_array_length){
     if(fx_array == NULL){
         ESP_LOGE(TAG, "fx_array is NULL");
         return ESP_ERR_INVALID_ARG;
