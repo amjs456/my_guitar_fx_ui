@@ -201,3 +201,17 @@ cleanup:
     }
     return NULL;
 }
+
+esp_err_t delete_effecter_list(lv_obj_t **screen){
+    if(screen == NULL) return ESP_ERR_INVALID_ARG;
+    if(*screen == NULL) return ESP_OK;
+
+    lv_obj_t *active_screen = lv_screen_active();
+
+    if(*screen == active_screen) return ESP_ERR_INVALID_STATE;
+
+    lv_obj_delete(*screen);
+    *screen = NULL;
+    
+    return ESP_OK;
+}

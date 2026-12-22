@@ -11,5 +11,6 @@ esp_err_t delete_effecter_btn(void);
 esp_err_t create_effecter_screen(fx_t fx_array[], size_t fx_array_length);
 esp_err_t delete_effecter_screen(void);
 lv_obj_t *create_effecter_list(fx_t fx_array[], size_t fx_array_length);
+esp_err_t delete_effecter_list(lv_obj_t **screen);
 
 #endif
