@@ -14,6 +14,7 @@ static const char *TAG = "my_guitar_fx_display";
 static lv_display_t *display = NULL;
 
 esp_err_t my_guitar_fx_display_init(fx_t fx_array[], size_t fx_array_length){
+    esp_err_t inner_err;
 
     esp_err_t err = my_ili9341_lvgl_init(&display);
     if(err != ESP_OK){
@@ -22,7 +23,25 @@ esp_err_t my_guitar_fx_display_init(fx_t fx_array[], size_t fx_array_length){
     }
 
     _lock_acquire(&lvgl_api_lock);
-    display_manager_init(fx_array, fx_array_length);
+    err = display_manager_init(fx_array, fx_array_length);
+    if(err != ESP_OK){
+        ESP_LOGE(TAG, "display_manager_init failed");
+        goto cleanup;
+    }
     _lock_release(&lvgl_api_lock);
     return ESP_OK;
+
+cleanup:
+    inner_err = display_manager_deinit();
+    if(inner_err != ESP_OK){
+        ESP_LOGE(TAG, "display_manager_deinit failed: %s", esp_err_to_name(inner_err));
+    }
+    _lock_release(&lvgl_api_lock);
+
+    inner_err = my_ili9341_lvgl_deinit(&display);
+    if(inner_err != ESP_OK){
+        ESP_LOGE(TAG, "my_ili9341_lvgl_deinit failed: %s", esp_err_to_name(inner_err));
+    }
+
+    return err;
 }
