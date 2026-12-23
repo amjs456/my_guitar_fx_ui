@@ -26,6 +26,8 @@ lv_obj_t *title_lbl;
 lv_obj_t *menu_screen;
 lv_obj_t *effecter_list;
 
+static lv_obj_t *original_screen = NULL;
+
 
 esp_err_t display_manager_init(fx_t fx_array[], size_t fx_array_length){
     if(fx_array == NULL){
@@ -36,6 +38,13 @@ esp_err_t display_manager_init(fx_t fx_array[], size_t fx_array_length){
         ESP_LOGE(TAG, "fx_array_length is wrong");
         return ESP_ERR_INVALID_ARG;
     }
+
+    original_screen = lv_screen_active();
+    if(original_screen == NULL){
+        ESP_LOGE(TAG, "original_screen is NULL");
+        return ESP_ERR_INVALID_STATE;
+    }
+
     g_fx_array = fx_array;
     g_fx_array_length = fx_array_length;
 
@@ -85,6 +94,9 @@ esp_err_t display_manager_init(fx_t fx_array[], size_t fx_array_length){
 
 static bool is_managed_screen_active(void){
     lv_obj_t *active_screen = lv_screen_active();
+    if(active_screen == NULL){
+        return false;
+    }
 
     if(active_screen == menu_screen || active_screen == effecter_list){
         return true;
@@ -101,7 +113,11 @@ static bool is_managed_screen_active(void){
 
 esp_err_t display_manager_deinit(void){
     if(is_managed_screen_active()){
-        return ESP_ERR_INVALID_STATE;
+        if(original_screen == NULL){
+            ESP_LOGE(TAG, "original_screen is NULL");
+            return ESP_ERR_INVALID_STATE;
+        }
+        lv_screen_load(original_screen);
     }
 
     esp_err_t err;
