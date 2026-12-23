@@ -153,6 +153,10 @@ esp_err_t display_manager_deinit(void){
         ESP_LOGE(TAG, "delete_header failed");
         return err;
     }
+
+    g_fx_array = NULL;
+    g_fx_array_length = 0;
+    original_screen = NULL;
     
     return ESP_OK;
 }
