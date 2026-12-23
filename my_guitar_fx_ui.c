@@ -7,6 +7,7 @@
 #include "my_ili9341_lvgl.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "sdkconfig.h"
 #include "sys/lock.h"
 
 static const char *TAG = "my_guitar_fx_display";
@@ -15,6 +16,14 @@ static lv_display_t *display = NULL;
 static bool manager_initialized = false;
 
 esp_err_t my_guitar_fx_display_init(fx_t fx_array[], size_t fx_array_length){
+    if(fx_array == NULL || fx_array_length == 0 || fx_array_length > CONFIG_MAX_FX_COUNT){
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    if(display != NULL || manager_initialized){
+        return ESP_ERR_INVALID_STATE;
+    }
+
     esp_err_t inner_err;
 
     esp_err_t err = my_ili9341_lvgl_init(&display);
